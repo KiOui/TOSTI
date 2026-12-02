@@ -22,6 +22,16 @@ from thaliedje.models import SpotifyQueueItem
 WHOLE_PERIOD_GRACE = datetime.timedelta(days=31)
 
 
+def wrapped_orders():
+    """
+    Return the orders Wrapped counts.
+
+    Products that can't be ordered on the order page (e.g. the free tostis the bakers make for a committee) aren't
+    really orders of the canteen, so they would only clutter the statistics and rankings.
+    """
+    return Order.objects.filter(product__orderable=True)
+
+
 @dataclass(frozen=True)
 class Period:
     """A year that Wrapped looks back at, from ``start`` until ``end`` (both included)."""
@@ -91,7 +101,7 @@ def tracked_since(period):
     configured = config.WRAPPED_PERSONAL_DATA_SINCE
     configured = configured if period.start < configured <= period.end else None
     firsts = [
-        period.filter(Order.objects.filter(user__isnull=False), "created").aggregate(
+        period.filter(wrapped_orders().filter(user__isnull=False), "created").aggregate(
             first=Min("created")
         )["first"],
         period.filter(
@@ -114,7 +124,7 @@ def open_days(period, since=None):
     def collect():
         days = set()
         for queryset, field in (
-            (Order.objects.all(), "created"),
+            (wrapped_orders(), "created"),
             (SpotifyQueueItem.objects.all(), "added"),
             (Shift.objects.all(), "start"),
         ):

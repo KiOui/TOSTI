@@ -11,6 +11,12 @@ from django.test import TestCase
 from django.utils import timezone
 
 from associations.models import Association
+from borrel.models import (
+    BorrelReservation,
+    Product as BorrelProduct,
+    ProductCategory,
+    ReservationItem,
+)
 from orders.models import Order, OrderVenue, Product, Shift
 from thaliedje.models import Player, SpotifyArtist, SpotifyQueueItem, SpotifyTrack
 from venues.models import Venue
@@ -188,6 +194,82 @@ class CollectSlidesTests(WrappedDataTestCase):
         # Only the last login is stored, but everyone who ordered or requested a song logged in that year.
         self.assertIn(
             "In total, 1 person logged in this year.", slides["Newcomers"]["text"]
+        )
+
+    def test_ignores_products_that_are_not_orderable(self):
+        free = Product.objects.create(
+            name="Free tosti cheese for tosticie", current_price=0, orderable=False
+        )
+        self._order(self.coffee, aware(2025, 3, 4, 12, 30))
+        for _ in range(3):
+            self._order(free, aware(2025, 3, 4, 12, 30))
+
+        slides = {
+            slide["kicker"]: slide
+            for slide in services.collect_slides(Period.starting_in(2025))
+        }
+
+        self.assertEqual(slides["Orders"]["value"], "1")
+        self.assertNotIn("Tostis", slides)
+        self.assertEqual(slides["Crowd favourites"]["value"], "Coffee")
+        self.assertEqual(len(slides["Crowd favourites"]["ranking"]), 1)
+
+    def test_borrels(self):
+        beer = ProductCategory.objects.create(name="Beer")
+        wine = ProductCategory.objects.create(name="Wine")
+        furniture = ProductCategory.objects.create(name="Furniture")
+        other = Association.objects.create(name="Cognac")
+        items = {
+            "Pils": (beer, 100),
+            "Wine (red)": (wine, 20),
+            "Standing table": (furniture, 4),
+        }
+        products = {
+            name: BorrelProduct.objects.create(name=name, category=category, price=1)
+            for name, (category, _) in items.items()
+        }
+        for association, day in (
+            (self.association, 3),
+            (self.association, 4),
+            (other, 5),
+        ):
+            borrel = BorrelReservation.objects.create(
+                title="Borrel",
+                start=aware(2025, 3, day, 17),
+                association=association,
+                accepted=True,
+            )
+            for name, (_, amount) in items.items():
+                ReservationItem.objects.create(
+                    reservation=borrel,
+                    product=products[name],
+                    product_name=name,
+                    product_price_per_unit=1,
+                    amount_reserved=amount,
+                    amount_used=amount,
+                )
+
+        with override_config(WRAPPED_BORREL_DRINK_CATEGORIES=f"{beer.pk}, {wine.pk}"):
+            slides = {
+                slide["kicker"]: slide
+                for slide in services.collect_slides(Period.starting_in(2025))
+            }
+
+        self.assertEqual(slides["Borrels"]["value"], "3")
+        self.assertEqual(
+            slides["Borrels"]["ranking"],
+            [
+                {"label": "Thalia", "value": "2 borrels"},
+                {"label": "Cognac", "value": "1 borrel"},
+            ],
+        )
+        self.assertEqual(slides["Cheers!"]["value"], "360")
+        self.assertEqual(
+            slides["Cheers!"]["ranking"],
+            [
+                {"label": "Pils", "value": "300×"},
+                {"label": "Wine (red)", "value": "60×"},
+            ],
         )
 
     def test_busiest_weekday_is_an_average(self):
@@ -681,6 +763,15 @@ class PersonalWrappedTests(WrappedDataTestCase):
         self._user_request(self.user, aware(2025, 6, 1, 13))
         self.assertEqual(
             personal_wrapped(self.other_user, Period.starting_in(2025))["slides"], []
+        )
+
+    def test_personal_ignores_products_that_are_not_orderable(self):
+        free = Product.objects.create(
+            name="Free tosti cheese for tosticie", current_price=0, orderable=False
+        )
+        self._order(free, aware(2025, 3, 4, 12, 30))
+        self.assertEqual(
+            personal_wrapped(self.user, Period.starting_in(2025))["slides"], []
         )
 
     def test_anonymised_data_is_not_personal(self):

@@ -27,7 +27,7 @@ from fridges.models import AccessLog
 from orders.models import Order, Shift
 from thaliedje.models import SpotifyArtist, SpotifyQueueItem, SpotifyTrack
 from venues.models import Reservation
-from wrapped.periods import open_days
+from wrapped.periods import open_days, wrapped_orders
 
 User = get_user_model()
 
@@ -179,7 +179,7 @@ def newcomer_slides(period):
     # they had to log in for).
     logged_in = User.objects.filter(
         Q(last_login__date__range=(period.start, period.end))
-        | Q(pk__in=period.filter(Order.objects.all(), "created").values("user"))
+        | Q(pk__in=period.filter(wrapped_orders(), "created").values("user"))
         | Q(
             pk__in=period.filter(SpotifyQueueItem.objects.all(), "added").values(
                 "requested_by"
@@ -204,7 +204,7 @@ def newcomer_slides(period):
 
 def order_slides(period):
     """Slides about orders."""
-    orders = period.filter(Order.objects.all(), "created")
+    orders = period.filter(wrapped_orders(), "created")
     total = orders.count()
     if total == 0:
         return []
@@ -457,6 +457,14 @@ def fridge_slides(period):
     ]
 
 
+def borrel_drink_categories():
+    """Return the ids of the borrel product categories counted as drinks, see ``WRAPPED_BORREL_DRINK_CATEGORIES``."""
+    configured = config.WRAPPED_BORREL_DRINK_CATEGORIES
+    if not configured.strip():
+        return [config.STATISTICS_BORREL_CATEGORY]
+    return [int(pk) for pk in configured.split(",") if pk.strip().isdigit()]
+
+
 def borrel_slides(period):
     """Slides about borrels."""
     borrels = period.filter(BorrelReservation.objects.filter(accepted=True), "start")
@@ -472,13 +480,43 @@ def borrel_slides(period):
         "value": total,
         "text": "borrels were held in the canteens.",
     }
-    beers = ReservationItem.objects.filter(
+    associations = ranked(
+        borrels.filter(association__isnull=False), "association__name"
+    )
+    if associations:
+        slide["ranking"] = [
+            {
+                "label": association["label"],
+                "value": f"{association['value']:,} borrel{pluralize(association['value'])}",
+            }
+            for association in associations
+        ]
+    slides = [slide]
+
+    drinks = ReservationItem.objects.filter(
         reservation__in=borrels,
-        product__category_id=config.STATISTICS_BORREL_CATEGORY,
-    ).aggregate(amount=Sum("amount_used"))["amount"]
-    if beers:
-        slide["ranking"] = [{"label": "Beers poured", "value": beers}]
-    return [slide]
+        product__category__in=borrel_drink_categories(),
+        amount_used__gt=0,
+    )
+    poured = drinks.aggregate(amount=Sum("amount_used"))["amount"]
+    if poured:
+        slides.append(
+            {
+                "kicker": "Cheers!",
+                "icon": "fa-wine-glass",
+                "icon_animation": "wave",
+                "order": 81,
+                "value": poured,
+                "text": "drinks were poured at the borrels.",
+                "ranking": [
+                    {"label": drink["product__name"], "value": times(drink["amount"])}
+                    for drink in drinks.values("product__name")
+                    .annotate(amount=Sum("amount_used"))
+                    .order_by("-amount")[:5]
+                ],
+            }
+        )
+    return slides
 
 
 def reservation_slides(period):
