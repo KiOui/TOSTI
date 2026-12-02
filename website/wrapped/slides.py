@@ -521,7 +521,11 @@ def borrel_slides(period):
 
 def reservation_slides(period):
     """Slides about venue reservations."""
-    reservations = period.filter(Reservation.objects.filter(accepted=True), "start")
+    # Only the canteens, not other venues (e.g. meeting rooms).
+    reservations = period.filter(
+        Reservation.objects.filter(accepted=True, venue__name__in=CANTEEN_NAMES),
+        "start",
+    )
     total = reservations.count()
     if total == 0:
         return []
@@ -533,7 +537,10 @@ def reservation_slides(period):
             "order": 90,
             "value": total,
             "text": "venue reservations brought activities to the canteens.",
-            "ranking": ranked(reservations, "venue__name"),
+            "ranking": [
+                {"label": canteen_name(venue["label"]), "value": venue["value"]}
+                for venue in ranked(reservations, "venue__name")
+            ],
         }
     ]
 

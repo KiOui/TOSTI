@@ -19,7 +19,7 @@ from borrel.models import (
 )
 from orders.models import Order, OrderVenue, Product, Shift
 from thaliedje.models import Player, SpotifyArtist, SpotifyQueueItem, SpotifyTrack
-from venues.models import Venue
+from venues.models import Reservation, Venue
 from wrapped import services
 from wrapped.slides import tower_illustration
 from wrapped.periods import Period, current_period, tracked_since
@@ -270,6 +270,35 @@ class CollectSlidesTests(WrappedDataTestCase):
                 {"label": "Pils", "value": "300×"},
                 {"label": "Wine (red)", "value": "60×"},
             ],
+        )
+
+    def test_reservations_only_in_the_canteens(self):
+        kees = Venue.objects.create(name="Meeting room Kees", slug="kees")
+        for venue, day in (
+            (Venue.objects.get(name="Noordkantine"), 3),
+            (Venue.objects.get(name="Zuidkantine"), 4),
+            (Venue.objects.get(name="Zuidkantine"), 5),
+            (kees, 6),
+            (kees, 7),
+            (kees, 10),
+        ):
+            Reservation.objects.create(
+                title="Activity",
+                venue=venue,
+                start=aware(2025, 3, day, 17),
+                end=aware(2025, 3, day, 19),
+                accepted=True,
+            )
+
+        slides = {
+            slide["kicker"]: slide
+            for slide in services.collect_slides(Period.starting_in(2025))
+        }
+
+        self.assertEqual(slides["Reservations"]["value"], "3")
+        self.assertEqual(
+            slides["Reservations"]["ranking"],
+            [{"label": "South", "value": "2"}, {"label": "North", "value": "1"}],
         )
 
     def test_busiest_weekday_is_an_average(self):
