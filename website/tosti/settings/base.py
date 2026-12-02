@@ -388,6 +388,12 @@ CONSTANCE_CONFIG = {
         "count from this day.",
         datetime.date,
     ),
+    "WRAPPED_BORREL_DRINK_CATEGORIES": (
+        "",
+        "Comma-separated object IDs of the Categories of Borrel products (e.g. beer and wine) TOSTI Wrapped shows as "
+        "drinks poured. Empty means the statistics category above.",
+        str,
+    ),
 }
 
 CONSTANCE_CONFIG_FIELDSETS = {
@@ -418,6 +424,7 @@ CONSTANCE_CONFIG_FIELDSETS = {
         "WRAPPED_YEAR_START_MONTH",
         "WRAPPED_PERSONAL_FROM",
         "WRAPPED_PERSONAL_DATA_SINCE",
+        "WRAPPED_BORREL_DRINK_CATEGORIES",
     ),
 }
 

@@ -18,9 +18,9 @@ from django.db.models import Count
 from django.template.defaultfilters import pluralize
 from django.utils import timezone
 
-from orders.models import Order, Shift
+from orders.models import Shift
 from thaliedje.models import SpotifyQueueItem
-from wrapped.periods import longest_streak, tracked_since, week
+from wrapped.periods import longest_streak, tracked_since, week, wrapped_orders
 from wrapped.personality import features, period_context, personality, queue_positions
 from wrapped.slides import (
     TOSTI_HEIGHT_METRES,
@@ -151,9 +151,11 @@ def baker_slide(user, period):
     ]
     if not days:
         return None
-    tostis = Order.objects.filter(
-        shift__in=shifts, product__name__icontains="tosti"
-    ).count()
+    tostis = (
+        wrapped_orders()
+        .filter(shift__in=shifts, product__name__icontains="tosti")
+        .count()
+    )
     weekdays = Counter(day.weekday() for day in days)
     most = max(weekdays.values())
     favourites = [
@@ -208,7 +210,7 @@ def personal_wrapped(user, period):
     baker = baker_slide(user, period)
     bakers = [baker] if baker else []
 
-    orders = counted(Order.objects.filter(user=user), "created")
+    orders = counted(wrapped_orders().filter(user=user), "created")
     requests = counted(SpotifyQueueItem.objects.filter(requested_by=user), "added")
     order_rows = list(
         orders.values_list("created", "product__name", "shift__venue__venue__name")
@@ -295,7 +297,7 @@ def personal_wrapped(user, period):
             "was open."
             + _bragging(
                 top_percentage(
-                    counted(Order.objects.all(), "created"),
+                    counted(wrapped_orders(), "created"),
                     "user",
                     len(order_rows),
                 ),

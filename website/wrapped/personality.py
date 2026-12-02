@@ -19,9 +19,8 @@ from django.db.models import Count, F, Window
 from django.db.models.functions import RowNumber
 from django.utils import timezone
 
-from orders.models import Order
 from thaliedje.models import SpotifyQueueItem
-from wrapped.periods import longest_streak, open_days, week
+from wrapped.periods import longest_streak, open_days, week, wrapped_orders
 from wrapped.slides import canteen_name
 
 # Name and description of every personality.
@@ -222,7 +221,8 @@ def queue_positions(orders):
     """Return, per (user, shift), the (position, number of orders) of the user's first order in that shift."""
     positions = {}
     for user, shift, position, size in (
-        Order.objects.filter(shift__in=orders.values("shift"))
+        wrapped_orders()
+        .filter(shift__in=orders.values("shift"))
         .annotate(
             position=Window(
                 RowNumber(),
@@ -242,7 +242,7 @@ def queue_positions(orders):
 
 def everyones_features(period, since, context):
     """Return the features of everyone with (still linked) orders or song requests in a period, without who it is."""
-    orders = period.filter(Order.objects.filter(user__isnull=False), "created")
+    orders = period.filter(wrapped_orders().filter(user__isnull=False), "created")
     requests = period.filter(
         SpotifyQueueItem.objects.filter(requested_by__isnull=False), "added"
     )
