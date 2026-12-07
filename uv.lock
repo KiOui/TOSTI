@@ -639,15 +639,15 @@ wheels = [
 
 [[package]]
 name = "django-queryable-properties"
-version = "1.13.0"
+version = "1.14.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
     { name = "six" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4a/11/a6002742b8c6ed3b228c8d05f903aa0c090516265c1f8b88722be347c3f4/django_queryable_properties-1.13.0.tar.gz", hash = "sha256:dc9051d54e2eb54081df51702bffaf08078f5a7de76b3324d482312b31a8e420", size = 96226, upload-time = "2026-08-06T08:17:41.438Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/69/b9/94cf0a5c42599f3236d0783ea1fd25d1e3934a2e9f0945d327942614adf7/django_queryable_properties-1.14.0.tar.gz", hash = "sha256:ebd16a7dd98d265d64e6b53eca5504a78cdfd43b76e592148852630daf9ff462", size = 52760, upload-time = "2026-11-20T09:51:04.47Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d8/d8/94091bd9efb4eae12ab41a7dca7d9769fc13dec7e6335860e42d57505088/django_queryable_properties-1.13.0-py2.py3-none-any.whl", hash = "sha256:8d4d67a9206593f477a91d5a4a862ef117c6dfc1132250e5f05b11544f26fd22", size = 123459, upload-time = "2026-08-06T08:17:40.168Z" },
+    { url = "https://files.pythonhosted.org/packages/df/ce/2aa51094dc2354bb0627b1ee118bb4fac9dcb4c803c484cb1d122bf2422e/django_queryable_properties-1.14.0-py2.py3-none-any.whl", hash = "sha256:f379cbb9a71159d4296c25f83cf06b20b6a51bbb75d54c9fc73f4c6248d420a5", size = 63163, upload-time = "2026-11-20T09:51:03.564Z" },
 ]
 
 [[package]]
