@@ -81,7 +81,7 @@ services:
       start_period: 10s
 
   yivi:
-    image: ghcr.io/privacybydesign/irma:edge
+    image: ghcr.io/privacybydesign/yivi:latest
     command: >
       server -v --requestors '{"tosti": {"auth_method": "token", "key": "${YIVI_TOKEN}"}}' --production --no-email --url https://${YIVI_HOSTNAME} --port 80
     restart: unless-stopped
