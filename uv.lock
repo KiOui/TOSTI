@@ -467,14 +467,14 @@ wheels = [
 
 [[package]]
 name = "django-autocompletefilter"
-version = "0.1.0"
+version = "0.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ce/e8/1cac562a5c402c35b9de5a38df3662662cce989c9ef656bfda5c0785cb87/django_autocompletefilter-0.1.0.tar.gz", hash = "sha256:c90b3b41505c87be52c0eb346f2bb243d585a0d64c22fabe2869e51f087d00f5", size = 5648, upload-time = "2026-10-31T14:14:54.287Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3e/f4/14ec04418d6e16fc8eb312bd5f3a70c0e0a5446f447c3c8aded16d9bdc05/django_autocompletefilter-0.2.0.tar.gz", hash = "sha256:bd0459a2c712f848d2f1dd4f990f0150281766eb8d7356697bce6236feb76d4b", size = 8431, upload-time = "2026-11-17T11:49:42.13Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1a/10/ee9f26b5a1714cabef2f2558d34821566a3c4332661e3ce5fba40c66f684/django_autocompletefilter-0.1.0-py3-none-any.whl", hash = "sha256:7281d0915bd5c5f5de559b417c19f1f5ef52134bba4783ac7a9cc3efa948304d", size = 6132, upload-time = "2026-10-31T14:14:52.876Z" },
+    { url = "https://files.pythonhosted.org/packages/31/4c/eb0286155568089439e7e86a568cdc72e931793af39c908c3b70f8470ae1/django_autocompletefilter-0.2.0-py3-none-any.whl", hash = "sha256:13614d2bb14fb8e9b602a00b3852007c381c925cb31d08cd9556b30010b21582", size = 7946, upload-time = "2026-11-17T11:49:40.85Z" },
 ]
 
 [[package]]
