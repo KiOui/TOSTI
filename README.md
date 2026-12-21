@@ -285,7 +285,7 @@ CI runs the same things on every push. Treat failures as blocking.
 
 ## 🐳 Production deployment
 
-TOSTI runs in production as a Docker Compose stack on a VM. Every push to `master` that passes CI (test + lint + image build) is deployed automatically by `.github/workflows/deploy.yaml`.
+TOSTI runs in production as a Docker Compose stack on a VM. Every push to `main` that passes CI (test + lint + image build) is deployed automatically by `.github/workflows/deploy.yaml`.
 
 Deployment configuration — `docker-compose.yml`, `Caddyfile`, `.env.example` — lives in [`deploy/`](deploy/). See [`deploy/README.md`](deploy/README.md) for VM prerequisites, required GitHub secrets, and rollback procedure.
 
